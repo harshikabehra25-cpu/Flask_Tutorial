@@ -4,7 +4,14 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello Flask"
+    return "Home Page"
 
-if __name__ =="__main__":
-    app.run(debug = True)
+
+@app.route("/user/<id>")
+def user(id):
+    return f"Hello {id}"
+
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
