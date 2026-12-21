@@ -1,6 +1,8 @@
-from flask import Flask, render_template,request,redirect,url_for
+from flask import Flask, render_template,request,redirect,url_for,flash
 
 app = Flask(__name__)
+
+app.secret_key = "change-this-in-app"
 
 @app.route("/")
 def home():
@@ -22,16 +24,19 @@ def contact():
 
 
         if not name:
-            return "Name is Required"
+            flash("Name is Required!","danger")
+            return redirect(url_for("contact"))
+            # return "Name is Required"
         if not email:
-            return "Email is Required"
+            flash("Email is Required!","danger")
+            return redirect(url_for("contact"))
         if not age:
-            return "Age is Required"
-
+            flash("Age is Required!","danger")
+            return redirect(url_for("contact"))
         if not age.isdigit():
             return "age must be a number"
         age = int(age)
-        return redirect (url_for("/success"))
+        flash("Registration Succesful!","success")
     return render_template("contact.html")
 
 @app.route("/success")
