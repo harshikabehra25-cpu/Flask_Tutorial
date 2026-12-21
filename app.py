@@ -1,4 +1,4 @@
-from flask import Flask, render_template,request
+from flask import Flask, render_template,request,redirect,url_for
 
 app = Flask(__name__)
 
@@ -13,12 +13,6 @@ def about():
 
 
 @app.route("/contact",methods=["GET","POST"])
-# def contact():
-#     if request.method == 'POST':
-#         name = request.form.get("username")
-#         email = request.form.get("email")
-#         message = request.form.get("message")
-#     return render_template("contact.html",name=name)
 
 def contact():
     if request.method == 'POST':
@@ -26,15 +20,23 @@ def contact():
         email = request.form.get("email", "").strip()
         age = request.form.get("age", "").strip()
 
+
         if not name:
             return "Name is Required"
         if not email:
             return "Email is Required"
         if not age:
             return "Age is Required"
+
+        if not age.isdigit():
+            return "age must be a number"
+        age = int(age)
+        return redirect (url_for("/success"))
     return render_template("contact.html")
 
-
+@app.route("/success")
+def success():
+    return "Registeration Successful;"
 
 @app.route("/search")
 def search():
