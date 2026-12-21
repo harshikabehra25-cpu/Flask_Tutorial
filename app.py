@@ -1,8 +1,28 @@
 from flask import Flask, render_template,request,redirect,url_for,flash,session
-
+import os
 app = Flask(__name__)
 
 app.secret_key = "123456789"
+
+UPLOAD_FOLDER = 'uplods'
+os.makedirs(UPLOAD_FOLDER,exist_ok=True)
+
+@app.route("/upload",methods=["GET","POST"])
+def upload():
+    if request.method == "POST":
+        file = request.files.get("file")
+        if not file:
+            return "please select a file"
+        if not file:
+            return "Please select a file"
+
+        if file.filename == "":
+            return "Please select a file"
+        file.save(
+            os.path.join(UPLOAD_FOLDER,file.filename)
+        )
+        return "file uploaded successfully !"
+    return render_template("upload.html")
 
 @app.route("/login")
 def login():
@@ -33,7 +53,6 @@ def about():
 
 
 @app.route("/contact",methods=["GET","POST"])
-
 def contact():
     if request.method == 'POST':
         name = request.form.get("name", "").strip()
