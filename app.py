@@ -1,8 +1,26 @@
-from flask import Flask, render_template,request,redirect,url_for,flash
+from flask import Flask, render_template,request,redirect,url_for,flash,session
 
 app = Flask(__name__)
 
-app.secret_key = "change-this-in-app"
+app.secret_key = "123456789"
+
+@app.route("/login")
+def login():
+    session["username"] = "Mohit"
+    return "Login Succesful !"
+
+@app.route("/deshboard")
+def deshboard():
+    username = session.get("username")
+    if not username:
+        return "Please Login First !"
+    return f" Welcome, {username}"
+
+@app.route("/logout")
+def logout():
+    session.pop("username",None)
+    return "Logged Out"
+
 
 @app.route("/")
 def home():
@@ -49,6 +67,6 @@ def search():
     return f" you searched for :{query}"
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
 
 
