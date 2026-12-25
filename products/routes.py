@@ -5,6 +5,6 @@ products_bp = Blueprint(
     __name__
 )
 
-@products_bp.route("/users")
+@products_bp.route("/products")
 def products():
     return "products page"
