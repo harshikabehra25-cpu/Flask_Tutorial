@@ -1,8 +1,13 @@
 from flask import Flask, render_template,request,redirect,url_for,flash,session
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 app = Flask(__name__)
 
-app.secret_key = "123456789"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY","Default value")
+
 
 UPLOAD_FOLDER = 'uplods'
 os.makedirs(UPLOAD_FOLDER,exist_ok=True)
@@ -44,7 +49,8 @@ def logout():
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    app_name = os.getenv("APP_NAME")
+    return f"Welcome to {app_name}"
 
 
 @app.route("/about")
