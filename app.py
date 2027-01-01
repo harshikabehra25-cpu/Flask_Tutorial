@@ -43,6 +43,31 @@ class User(db.Model):
     age = db.Column(
                 db.Integer
             )
+    orders = db.relationship(
+        "Order",
+        backref="user",
+        lazy=True   
+    )   
+
+class Order(db.Model):
+    __tablename__ = "orders"
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+    product_name = db.Column(
+        db.String(100),
+        nullable=False
+    )
+    amount = db.Column(
+        db.Float,  
+        nullable=False
+    )     
+    user_id = db.Column(
+        db.Integer, 
+        db.ForeignKey("users.id"),     
+        nullable=False
+    )     
 
 @app.route("/")
 def home():
@@ -64,15 +89,42 @@ def create_user():
         "user_id": new_user.id
     }), 201
 
+@app.route("/orders", methods=["POST"])
+def create_order():
+    data = request.get_json()
+    product = data.get("product")
+    amount = data.get("amount")
+    user_id = data.get("user_id")  
 
-
-@app.route("/db-test")
-def db_test():
-    result = db.session.execute(
-        text("SELECT 1")
+    order = Order(
+        product_name=product,  # ✅ यहाँ product_name होना चाहिए
+        amount=amount,
+        user_id=user_id 
     )
-    value = result.scalar()
-    return f"MySQL connected Fine ! Result : {value}"
+    db.session.add(order)
+    db.session.commit()
+    return jsonify({
+        "message": "Order created successfully",
+        "order_id": order.id
+    }), 201
+
+@app.route("/users/<int:user_id>/orders", methods=["GET"])
+def get_user_orders(user_id):
+    user = db.get_or_404(User, user_id)
+    orders = user.orders
+    orders_data = []
+    for order in orders:
+        orders_data.append({
+            "id": order.id,
+            "product_name": order.product_name,
+            "amount": order.amount
+        })
+
+    return jsonify({
+        "user": user.name,
+        "orders": orders_data
+    }), 200
+
 
 if __name__ == "__main__":
     with app.app_context():
